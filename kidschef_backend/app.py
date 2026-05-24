@@ -41,7 +41,7 @@ def create_handler(service: RecipeService, *, web_dir: Path) -> type[BaseHTTPReq
                 self._send_file(web_dir / "index.html")
                 return
 
-            if parsed.path in {"/app.js", "/styles.css"}:
+            if parsed.path in {"/app.js", "/styles.css", "/manifest.json"}:
                 self._send_file(web_dir / parsed.path.lstrip("/"))
                 return
 
