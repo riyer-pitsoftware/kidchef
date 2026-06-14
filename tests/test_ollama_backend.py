@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from kidschef import SEED_RECIPES
 from kidschef_backend.contracts import SuggestRequest
 from kidschef_backend.ollama import OllamaRecipeGenerationResult, _normalize_expanded_recipe
 from kidschef_backend.repository import FavoritesStore, RecipeRepository
@@ -21,19 +22,43 @@ class FakeGenerator:
 
 
 class OllamaSeamTests(unittest.TestCase):
-    def test_service_returns_no_recipes_when_ollama_is_disabled(self) -> None:
+    def test_service_returns_curated_recipes_when_ollama_is_disabled(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             service = RecipeService(
-                RecipeRepository(),
+                RecipeRepository(recipe.as_dict() for recipe in SEED_RECIPES),
                 FavoritesStore(Path(tmp_dir) / "favorites.json"),
             )
 
-            response = service.suggest(SuggestRequest(meal_type="breakfast"))
+            response = service.suggest(
+                SuggestRequest(meal_type="breakfast", appliances=["microwave"])
+            )
 
         self.assertIn("recipes", response)
         self.assertEqual(response["ai_assistance"]["status"], "disabled")
         self.assertFalse(response["ai_assistance"]["used"])
-        self.assertEqual(response["recipes"], [])
+        self.assertEqual(
+            {recipe["recipe_id"] for recipe in response["recipes"]},
+            {"breakfast-berry-yogurt-parfait", "breakfast-microwave-egg-mug"},
+        )
+
+    def test_service_returns_curated_recipes_when_ollama_is_unavailable(self) -> None:
+        generator = FakeGenerator(
+            OllamaRecipeGenerationResult(status="unavailable", note="offline")
+        )
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            service = RecipeService(
+                RecipeRepository(recipe.as_dict() for recipe in SEED_RECIPES),
+                FavoritesStore(Path(tmp_dir) / "favorites.json"),
+                ai_generator=generator,
+            )
+
+            response = service.suggest(SuggestRequest(meal_type="snack"))
+
+        self.assertEqual(response["ai_assistance"]["status"], "unavailable")
+        self.assertEqual(
+            {recipe["recipe_id"] for recipe in response["recipes"]},
+            {"snack-apple-yogurt-dip"},
+        )
 
     def test_service_uses_generated_recipe_order_when_available(self) -> None:
         generator = FakeGenerator(

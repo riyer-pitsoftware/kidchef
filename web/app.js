@@ -472,7 +472,7 @@ async function bootstrap() {
   } catch {
     state.recipes = [];
     state.apiStatus = "degraded";
-    state.apiMessage = "Local API unavailable. Recipe generation needs Ollama.";
+    state.apiMessage = "Local API unavailable. Reconnect to use the curated recipe catalog.";
     state.source = OFFLINE_SOURCE;
   }
 
@@ -531,8 +531,8 @@ async function findRecipes() {
     state.apiStatus = "degraded";
     state.apiMessage =
       state.source === API_SOURCE
-        ? "Live generation timed out or failed. No local recipe fallback is available."
-        : "Local API unavailable. Recipe generation needs Ollama.";
+        ? "Live generation timed out or failed. Trying the curated recipe catalog."
+        : "Local API unavailable. Reconnect to use the curated recipe catalog.";
   }
 
   stopBusy();
@@ -776,11 +776,11 @@ function renderBanner() {
     <div class="state-card ${state.apiStatus === "degraded" ? "step-card--help" : ""}">
       <div class="badge-line">
         <span class="chip ${state.apiStatus === "degraded" ? "chip--warn" : "chip--quiet"}">${isLoading ? "Connecting to local API" : "Local API unavailable"}</span>
-        <span class="chip chip--quiet">Ollama required</span>
+        <span class="chip chip--quiet">Local server required</span>
       </div>
       <h3>${escapeHTML(state.apiMessage)}</h3>
       <p class="muted">
-        KidsChef now depends on local Llama generation. If Ollama or the API is offline, no recipe catalog is shown.
+        KidsChef can use local Llama generation when available and falls back to curated recipes when it is not.
       </p>
       <div class="button-row">
         <button class="button button--ghost" type="button" data-action="retry-api" ${isLoading || state.busy ? "disabled" : ""}>${isLoading ? "Checking…" : "Try reconnecting"}</button>

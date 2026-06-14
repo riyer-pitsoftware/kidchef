@@ -40,8 +40,9 @@ class RecipeService:
 
     def suggest(self, request: SuggestRequest) -> dict[str, Any]:
         generation = self._ai_generator.generate(request)
-        generated = [self._with_favorite(recipe) for recipe in generation.recipes]
-        allowed = self._apply_rule_validation(request, generated)
+        candidates = list(generation.recipes) or self._repository.list_recipes()
+        candidates = [self._with_favorite(recipe) for recipe in candidates]
+        allowed = self._apply_rule_validation(request, candidates)
         prepared = self._prepare_ranked_results(allowed, request)
         limited = prepared[: request.limit]
         limited = annotate_ai_assistance(limited, generation)

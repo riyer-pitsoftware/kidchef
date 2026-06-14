@@ -62,7 +62,7 @@ Local LLM access is backend-only.
 
 - The browser never calls Ollama directly.
 - The backend uses Ollama to generate the recipe options shown in the app.
-- If Ollama is disabled, unavailable, or returns unusable output, there is no static recipe fallback.
+- If Ollama is disabled, unavailable, or returns unusable output, the backend falls back to the bundled curated recipe catalog.
 
 Current environment variables:
 
@@ -149,7 +149,6 @@ This is still an MVP skeleton, not the full product contract.
 
 Not implemented yet:
 
-- local AI integration behind the documented AI boundary
 - parent dashboard UI and analytics views
 - pedagogy-derived step transformation separate from canonical recipe steps
 - deeper QA automation across device and degraded-mode paths

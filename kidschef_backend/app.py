@@ -9,6 +9,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
+from kidschef import SEED_RECIPES
+
 from .contracts import SuggestRequest
 from .repository import FavoritesStore, RecipeRepository, default_favorites_path
 from .services import RecipeService
@@ -24,7 +26,7 @@ def create_server(
     base_dir = base_dir or Path.cwd()
     web_dir = base_dir / "web"
     if service is None:
-        repository = RecipeRepository()
+        repository = RecipeRepository(recipe.as_dict() for recipe in SEED_RECIPES)
         favorites = FavoritesStore(default_favorites_path(base_dir))
         service = RecipeService(repository, favorites)
     handler_class = create_handler(service, web_dir=web_dir)
